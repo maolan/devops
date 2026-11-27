@@ -76,7 +76,7 @@ waveform editor is in `editor/`, and the project website is in `site/`.
 - **Audio processing helpers:** `rubato` (resampling), `timestretch` (time/pitch),
   `fearless_simd` + `fearless_simd_macros` (portable SIMD in `engine`, runtime
   x86 dispatch, NEON on aarch64), `rustfft`, `rayon`. Import/export codecs are pure Rust
-  (`oxideav-*`, `symphonia`); no FFmpeg dependency.
+  (`oxideav-*`); no FFmpeg dependency.
 - **Website:** Static HTML/CSS (`site/`).
 
 ## Build commands

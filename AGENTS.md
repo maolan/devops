@@ -194,8 +194,9 @@ cd baseview && cargo build && cargo test --all-targets
 - User preferences: `~/.config/maolan/daw/config.toml`.
 - Session templates: `~/.config/maolan/daw/session_templates/<name>/`.
 - Track templates: `~/.config/maolan/daw/track_templates/<name>/`.
-- A session directory contains `<branch>.json`, `audio/`, `midi/`, `peaks/`,
-  `pitch/`, `plugins/`, `.maolan_commits/`, and `.maolan_autosave/snapshots/`.
+- A session directory contains `<branch>.json`, `audio/`, `midi/`, `grooves/`,
+  `peaks/`, `pitch/`, `plugins/`, `.maolan_commits/`, and
+  `.maolan_autosave/snapshots/`.
 - Autosave snapshots are written every 15 seconds.
 
 ## Security considerations

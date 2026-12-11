@@ -47,7 +47,7 @@ waveform editor is in `editor/`, and the project website is in `site/`.
 ├── plugins/            # maolan-plugins CLAP plugin collection
 ├── site/               # Static HTML/CSS website
 ├── trainer/            # NAM-compatible model trainer
-├── vocal/              # RVC-style voice conversion scaffold
+├── vocal/              # Rust-native RVC voice conversion library and worker support
 └── widgets/            # Reusable iced UI widgets for the DAW
 ```
 
@@ -132,6 +132,7 @@ containing all Maolan CLAP plugins.
 cd widgets && cargo build && cargo test --all-targets
 cd plugin-protocol && cargo build && cargo test --all-targets
 cd generate && cargo build && cargo test --all-targets
+cd vocal && cargo build && cargo test --all-targets
 cd mixosc && cargo run
 cd baseview && cargo build && cargo test --all-targets
 ```
@@ -187,6 +188,9 @@ cd baseview && cargo build && cargo test --all-targets
   host communicate through shared memory (`mmap` / `CreateFileMappingW`) and
   cross-process events (`pipe` / named events). If a host process crashes, the
   DAW detects it, bypasses the plugin, and continues playback.
+- Vocal clip conversion runs in a separate `maolan-vocal` process. The DAW sends
+  clip regions and `RvcConfig` over length-prefixed JSON IPC; model downloads,
+  inference, and WAV rendering stay outside the main GUI process.
 - Plugin scan paths can be overridden with `CLAP_PATH` and `VST3_PATH`.
 
 ## Session and storage conventions
@@ -225,6 +229,7 @@ Some subdirectories contain their own `AGENTS.md` with more specific routines:
 - `plugins/AGENTS.md` — currently duplicates the `maolan` routine (clippy + fmt).
 - `editor/AGENTS.md` — end-of-change clippy + fmt routine, debug-build policy; uses
   shared audio decode/encode paths.
+- `vocal/AGENTS.md` — end-of-change clippy + fmt routine, debug-build policy.
 
 When working in a subdirectory, follow its local `AGENTS.md` if present, and
 update this root file if you change cross-cutting conventions.

@@ -17,6 +17,7 @@ plugin-protocol/
 plugins/
 site/
 trainer/
+vespa/
 vocal/
 widgets/
 *.exe

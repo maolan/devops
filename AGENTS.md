@@ -16,7 +16,8 @@ CLAP plugins are in `plugins/`, with LV2 support in `lv2/`. Reusable iced widget
 are in `widgets/`. Out-of-process plugin hosting is implemented in
 `plugin-host/` and `plugin-protocol/`. AI audio generation tooling lives
 in `generate/`, backed by `llama/` for local LLM inference. The standalone
-waveform editor is in `editor/`, and the project website is in `site/`.
+waveform editor is in `editor/`, VESPA vocal-ensemble separation is in `vespa/`,
+and the project website is in `site/`.
 
 ## Repository layout
 
@@ -48,6 +49,7 @@ waveform editor is in `editor/`, and the project website is in `site/`.
 ├── site/               # Static HTML/CSS website
 ├── trainer/            # NAM-compatible model trainer
 ├── vocal/              # Rust-native RVC voice conversion library and worker support
+├── vespa/              # Pure-Rust Burn VESPA/M0TET separation and manifest model
 └── widgets/            # Reusable iced UI widgets for the DAW
 ```
 
@@ -133,6 +135,7 @@ cd widgets && cargo build && cargo test --all-targets
 cd plugin-protocol && cargo build && cargo test --all-targets
 cd generate && cargo build && cargo test --all-targets
 cd vocal && cargo build && cargo test --all-targets
+cd vespa && cargo build && cargo test --all-targets
 cd mixosc && cargo run
 cd baseview && cargo build && cargo test --all-targets
 ```
@@ -191,6 +194,10 @@ cd baseview && cargo build && cargo test --all-targets
 - Vocal clip conversion runs in a separate `maolan-vocal` process. The DAW sends
   clip regions and `RvcConfig` over length-prefixed JSON IPC; model downloads,
   inference, and WAV rendering stay outside the main GUI process.
+- VESPA vocal-ensemble separation uses the pure-Rust Burn implementation in
+  `maolan-vespa`. The DAW runs it on a blocking background thread and receives
+  singer audio, F0, timbre embeddings, residual audio, and model/license
+  metadata. It reuses loaded models across requests.
 - Plugin scan paths can be overridden with `CLAP_PATH` and `VST3_PATH`.
 
 ## Session and storage conventions
@@ -202,6 +209,11 @@ cd baseview && cargo build && cargo test --all-targets
   `peaks/`, `pitch/`, `plugins/`, `.maolan_commits/`, and
   `.maolan_autosave/snapshots/`.
 - Autosave snapshots are written every 15 seconds.
+- Layered audio clips use `layers` with nested clip data, singer metadata,
+  layer kind, and mute/solo state. The engine mixes active layers before
+  applying parent-clip fades and plugins; ordinary clips have no layers.
+  Clips also have a `content_kind` (Vocal or Instrument) inherited from their
+  track, and may retain VESPA model versions and donor-point recipes.
 
 ## Security considerations
 
@@ -270,9 +282,13 @@ update this root file if you change cross-cutting conventions.
   together since the SHM protocol version must match.
 - `pitch/` (maolan-pitch) requires a working Vulkan GPU at runtime (Burn
   wgpu backend, no CPU fallback). Neural models are downloaded at first use
-  from the `maolandaw` HuggingFace org (`FCPE-burn` MIT weights,
-  `PC-NSF-HiFiGAN-burn` AGPLv3 weights); overrides: `FCPE_BPK` and
+  from the `maolandaw` HuggingFace org (`FCPE` MIT weights,
+  `PC-NSF-HiFiGAN` AGPLv3 weights); overrides: `FCPE_BPK` and
   `PC_NSF_HIFIGAN_BPK` env vars.
+- `vespa/` downloads pinned VESPA and M0TET SafeTensors from `solbon1212` on
+  HuggingFace and converts them to Burn Pack locally. Both weight sets are
+  CC BY-NC 4.0. Overrides: `M0TET_BPK` and `VESPA_BPK`; set
+  `MAOLAN_VESPA_DEVICE=cpu` for the pure-Rust CPU backend.
 - When editing one crate, check dependent crates in sibling directories for
   breakages. There is no workspace-level `cargo check --workspace` at the root;
   you must check each crate individually.
